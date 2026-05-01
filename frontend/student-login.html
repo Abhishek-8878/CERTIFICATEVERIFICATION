@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🎓 Student Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <a href="index.html"
+        style="text-decoration: none; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; display: inline-block;">
+        &larr; Back to Home
+      </a>
+      <h2>Student Login</h2>
+      <p class="subtitle">Access your certificates and dashboard.</p>
+
+      <div class="form-group">
+        <label>Username</label>
+        <input id="username" placeholder="Enter username">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Enter password">
+      </div>
+
+      <button onclick="loginStudent()" class="primary-btn">Login</button>
+
+      <p class="mt-4" style="font-size: 0.9rem;">
+        New here? <a href="student-register.html" style="color: var(--primary); font-weight: 600;">Register</a>
+      </p>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">
+        Return to <a href="index.html" style="color: var(--primary);">Home</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- POPUP -->
+  <div id="popup" class="popup">
+    <div class="popup-box">
+      <p id="popupMsg"></p>
+      <button onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const popup = document.getElementById("popup");
+    const popupMsg = document.getElementById("popupMsg");
+
+    // ✅ Clear session when landing on login page (Enforces re-login on back navigation)
+    localStorage.removeItem("studentToken");
+    localStorage.removeItem("studentId");
+
+    // 🚫 DISABLE BACK/FORWARD
+    window.history.pushState(null, "", window.location.href);
+    window.onpopstate = function () {
+      window.history.pushState(null, "", window.location.href);
+    };
+
+    function showPopup(message) {
+      popupMsg.innerText = message;
+      popup.style.display = "flex";
+    }
+
+    function closePopup() {
+      popup.style.display = "none";
+    }
+
+    async function loginStudent() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+
+      if (!u || !p) {
+        showPopup("Username and password are required");
+        return;
+      }
+
+      const btn = document.querySelector("button.primary-btn");
+      btn.innerText = "Logging in...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("http://localhost:4000/student/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          localStorage.setItem("studentId", data.student.studentId);
+          localStorage.setItem("studentToken", data.token); // ✅ Store Session Token
+          localStorage.setItem("studentName", data.student.fullName);
+
+          // ✅ Save Extended Profile
+          localStorage.setItem("studentEmail", data.student.email);
+          localStorage.setItem("studentPhone", data.student.phone || "N/A");
+          localStorage.setItem("studentDob", data.student.dob || "N/A");
+          localStorage.setItem("studentCollege", data.student.collegeName || "Not Assigned");
+          localStorage.setItem("studentDept", data.student.department || "");
+          localStorage.setItem("studentCourse", data.student.course || "");
+
+          window.location.replace("student.html");
+        } else {
+          showPopup(data.message || "Login failed");
+        }
+      } catch (err) {
+        console.error(err);
+        showPopup("Server error");
+      } finally {
+        btn.innerText = "Login";
+        btn.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+
+</html>

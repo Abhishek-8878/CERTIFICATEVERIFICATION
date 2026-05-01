@@ -1,0 +1,136 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Certificate Statistics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  background: #020617;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 30px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.card {
+  background: rgba(255,255,255,0.1);
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.card h3 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  color: #94a3b8;
+}
+
+.card p {
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.total { border-left: 5px solid #38bdf8; }
+.active { border-left: 5px solid #4ade80; }
+.revoked { border-left: 5px solid #f87171; }
+
+/* POPUP */
+.popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-box {
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Admin – Certificate Statistics</h2>
+
+<div class="dashboard">
+  <div class="card total">
+    <h3>Total Certificates</h3>
+    <p id="total">0</p>
+  </div>
+
+  <div class="card active">
+    <h3>Active Certificates</h3>
+    <p id="active">0</p>
+  </div>
+
+  <div class="card revoked">
+    <h3>Revoked Certificates</h3>
+    <p id="revoked">0</p>
+  </div>
+</div>
+
+<!-- POPUP 
+<div id="popup" class="popup">
+  <div class="popup-box">
+    <p id="popupMsg"></p>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<script>
+/* ---------- POPUP ---------- */
+function showPopup(msg) {
+  popupMsg.innerText = msg;
+  popup.style.display = "flex";
+}
+
+function closePopup() {
+  popup.style.display = "none";
+}
+
+/* ---------- LOAD STATS ---------- */
+async function loadStats() {
+  try {
+    const res = await fetch("http://localhost:4000/admin/stats");
+    const data = await res.json();
+
+    if (!res.ok) {
+      showPopup(data.error || "Failed to load statistics");
+      return;
+    }
+
+    total.innerText = data.total;
+    active.innerText = data.active;
+    revoked.innerText = data.revoked;
+
+  } catch (err) {
+    console.error(err);
+    showPopup("Server not reachable");
+  }
+}
+
+loadStats();
+</script>
+
+</body>
+</html> -->

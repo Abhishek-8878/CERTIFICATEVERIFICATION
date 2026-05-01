@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>PG Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4c0519;
+      /* PG Maroon */
+      --secondary: #9f1239;
+      --accent: #d4af37;
+      /* Gold */
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .certificate-container {
+      width: 900px;
+      height: 650px;
+      background: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 4px solid var(--accent);
+    }
+
+    .border-main {
+      position: absolute;
+      inset: 20px;
+      border: 4px solid var(--primary);
+      pointer-events: none;
+    }
+
+    .border-accent {
+      position: absolute;
+      inset: 35px;
+      border: 1px solid var(--accent);
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 10;
+      padding: 80px;
+      text-align: center;
+      height: calc(100% - 160px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 44px;
+      color: var(--primary);
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: bold;
+      letter-spacing: 6px;
+      margin-bottom: 20px;
+    }
+
+    .certify-text {
+      font-size: 20px;
+      color: #334155;
+      margin-top: 20px;
+    }
+
+    .student-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 58px;
+      font-weight: bold;
+      color: var(--text);
+      margin: 15px 0;
+      display: inline-block;
+      padding: 0 40px;
+      position: relative;
+    }
+
+    .student-name::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 80%;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--accent), transparent);
+    }
+
+    .programme-text {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 10px 0;
+    }
+
+    .course-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 5px 0;
+    }
+
+    .info-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 40px;
+    }
+
+    .qr-section {
+      text-align: left;
+    }
+
+    .qr-section img {
+      width: 105px;
+      height: 105px;
+      padding: 8px;
+      background: white;
+      border: 2px solid var(--accent);
+    }
+
+    .qr-caption {
+      font-size: 9px;
+      font-weight: bold;
+      color: var(--accent);
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    .footer-details {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-details b {
+      color: var(--primary);
+    }
+
+    .seal {
+      position: absolute;
+      top: 60px;
+      right: 60px;
+      width: 80px;
+      height: 80px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0.15;
+      font-weight: bold;
+      color: white;
+      font-size: 10px;
+      transform: rotate(-15deg);
+      border: 2px dashed var(--primary);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="certificate-container">
+    <div class="seal">POSTGRADUATE<br>VERIFIED</div>
+    <div class="border-main"></div>
+    <div class="border-accent"></div>
+    <div class="content">
+      <div>
+        <div class="subtitle">Award of Excellence</div>
+        <h1>Postgraduate Degree</h1>
+        <div class="certify-text">This is to certify that the advanced degree of</div>
+        <div class="student-name">{{studentName}}</div>
+        <div class="programme-text">has been conferred upon completing the prescribed postgraduate programme in</div>
+        <div class="course-name">{{course}}</div>
+        <div class="certify-text">Academic Cohort: <b>{{yearOfPassing}}</b></div>
+      </div>
+
+      <div class="info-grid">
+        <div class="qr-section">
+          <img src="{{qrCode}}" alt="QR Code">
+          <div class="qr-caption">BLOCKCHAIN VERIFICATION QR</div>
+        </div>
+
+        <div class="footer-details">
+          <div>Registry No: <b>{{certificateId}}</b></div>
+          <div>Academy: <b>{{issuedByCollege}}</b></div>
+          <div
+            style="margin-top: 20px; font-weight: bold; font-family: 'Playfair Display', serif; color: var(--primary);">
+            Registrar General</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

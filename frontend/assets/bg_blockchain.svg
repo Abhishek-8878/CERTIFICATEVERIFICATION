@@ -1,0 +1,58 @@
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e293b;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="100%" height="100%" fill="url(#grad1)" />
+  
+  <!-- Grid -->
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+    <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(56, 189, 248, 0.05)" stroke-width="1"/>
+  </pattern>
+  <rect width="100%" height="100%" fill="url(#grid)" />
+
+  <!-- Nodes and Lines -->
+  <g stroke="rgba(56, 189, 248, 0.2)" stroke-width="1.5">
+    <line x1="200" y1="200" x2="400" y2="350" />
+    <line x1="400" y1="350" x2="300" y2="600" />
+    <line x1="300" y1="600" x2="600" y2="500" />
+    <line x1="600" y1="500" x2="800" y2="200" />
+    <line x1="800" y1="200" x2="200" y2="200" />
+    
+    <line x1="1200" y1="300" x2="1400" y2="500" />
+    <line x1="1400" y1="500" x2="1600" y2="200" />
+    <line x1="1600" y1="200" x2="1200" y2="300" />
+    
+    <line x1="600" y1="500" x2="1200" y2="300" stroke-opacity="0.1" stroke-dasharray="5,5"/>
+  </g>
+
+  <!-- Glowing Nodes -->
+  <g fill="#38bdf8" filter="url(#glow)">
+    <circle cx="200" cy="200" r="4" opacity="0.8">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="4s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="400" cy="350" r="4" opacity="0.6">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="300" cy="600" r="4" opacity="0.7" />
+    <circle cx="600" cy="500" r="6" opacity="0.9">
+       <animate attributeName="r" values="6;8;6" dur="3s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="800" cy="200" r="4" opacity="0.5" />
+    
+    <circle cx="1200" cy="300" r="5" opacity="0.8" />
+    <circle cx="1400" cy="500" r="4" opacity="0.6" />
+    <circle cx="1600" cy="200" r="4" opacity="0.7" />
+  </g>
+
+</svg>

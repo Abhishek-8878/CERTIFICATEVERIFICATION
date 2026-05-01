@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Verification</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Verify Center</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+    </div>
+  </nav>
+
+  <div class="container" style="flex-direction: column;">
+    <div class="card" style="max-width: 600px;">
+      <h2>🔍 Public Verification</h2>
+      <p class="subtitle" id="status">Checking certificate authenticity...</p>
+
+      <div id="badge" style="display:none; margin-top: 20px;">
+        <span class="badge"
+          style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); padding: 8px 16px; border-radius: 20px; font-weight: bold;">✔
+          VERIFIED</span>
+      </div>
+    </div>
+
+    <canvas id="canvas" width="900" height="650"
+      style="display:none; margin-top: 30px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); width: 100%; max-width: 900px;"></canvas>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const certId = params.get("certId");
+
+    const statusEl = document.getElementById("status");
+    const badgeEl = document.getElementById("badge");
+    const canvas = document.getElementById("canvas");
+
+    if (!certId) {
+      statusEl.innerText = "❌ No Certificate ID provided.";
+      statusEl.style.color = "#f87171";
+    } else {
+      autoVerify(certId);
+    }
+
+    async function autoVerify(certId) {
+      statusEl.innerText = "Verifying on Blockchain...";
+
+      try {
+        const res = await fetch(`http://localhost:4000/student/view-certificate/${certId}`);
+        const data = await res.json();
+
+        if (!data.found || !data.valid) {
+          statusEl.innerText = "❌ Invalid Certificate";
+          statusEl.style.color = "#ef4444";
+          return;
+        }
+
+        statusEl.innerText = "✅ Verified through Blockchain";
+        statusEl.style.color = "#22c55e";
+        badgeEl.style.display = "block";
+        canvas.style.display = "block";
+
+        drawCertificate(data.certificate);
+
+      } catch (err) {
+        console.error(err);
+        statusEl.innerText = "⚠️ Network Error. Please try again.";
+        statusEl.style.color = "#facc15";
+      }
+    }
+
+    function drawCertificate(cert) {
+      const ctx = canvas.getContext("2d");
+
+      const bg = new Image();
+      bg.src = "assets/certificate-template.jpg";
+
+      bg.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#000";
+        ctx.textAlign = "center";
+
+        // Student name
+        ctx.font = "bold 40px 'Poppins', serif";
+        ctx.fillText(cert.studentName, 450, 360);
+
+        // Course
+        ctx.font = "24px 'Poppins', sans-serif";
+        ctx.fillText(`Course: ${cert.course}`, 450, 410);
+
+        // VERIFIED watermark
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = "#22c55e";
+        ctx.font = "bold 80px Arial";
+        ctx.translate(450, 450);
+        ctx.rotate(-0.3);
+        ctx.fillText("VERIFIED", 0, 0);
+        ctx.restore();
+
+        // Footer info
+        ctx.font = "16px Arial";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#000";
+
+        ctx.fillText(`Certificate ID: ${cert.certificateId}`, 450, 540);
+
+        const date = cert.createdAt ? new Date(cert.createdAt).toLocaleDateString() : new Date().toLocaleDateString();
+        ctx.fillText(`Issued On: ${date}`, 450, 570);
+      };
+    }
+  </script>
+
+</body>
+
+</html>

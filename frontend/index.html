@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Blockchain Certificate Verification System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home-page">
+  <canvas id="blockchain-bg"></canvas>
+
+  <div class="container">
+    <div class="hero-card">
+      <div class="title">Blockchain Certificate Verification System</div>
+      <div class="subtitle">
+        A secure platform to issue, verify, and manage academic certificates using Blockchain technology.
+      </div>
+    </div>
+
+    <div class="cards">
+
+      <!-- ADMIN -->
+      <div class="card">
+        <div class="card-icon">🛡️</div>
+        <h3>Admin</h3>
+        <p>Issue certificates, manage records, and monitor verification activity.</p>
+        <button onclick="goTo('admin-login.html?role=admin')">
+          Admin Login
+        </button>
+      </div>
+
+      <!-- COLLEGE -->
+      <div class="card">
+        <div class="card-icon">🏫</div>
+        <h3>College</h3>
+        <p>Review verification requests and approve or reject certificates.</p>
+        <button onclick="goTo('college-login.html?role=college')">
+          College Login
+        </button>
+      </div>
+
+      <!-- STUDENT -->
+      <div class="card">
+        <div class="card-icon">🎓</div>
+        <h3>Student</h3>
+        <p>View, download, and verify your academic certificates securely.</p>
+        <button onclick="goTo('student-login.html?role=student')">
+          Student Login
+        </button>
+      </div>
+
+      <!-- VERIFIER -->
+      <div class="card">
+        <div class="card-icon">🏢</div>
+        <h3>Verifier</h3>
+        <p>Verify certificate authenticity using QR code and blockchain.</p>
+        <button onclick="goTo('verifier-login.html?role=verifier')">
+          Verifier Login
+        </button>
+      </div>
+
+    </div>
+
+    <footer class="footer">
+      Final Year MCA Project | Developed by <span>Abhishek</span>
+    </footer>
+  </div>
+
+  <script>
+    function goTo(page) {
+      window.location.href = page;
+    }
+  </script>
+
+  <script src="blockchain-bg.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Verifier Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK (Placed in head for immediate execution)
+    if (!localStorage.getItem("verifierToken") || !localStorage.getItem("verifierId")) {
+      window.location.replace("verifier-login.html");
+    }
+  </script>
+  <style>
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge.verified {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge.revoked {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge.pending {
+      background: rgba(250, 204, 21, 0.2);
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+    }
+
+    .action-btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn-group button {
+      width: auto;
+      flex: 1;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      margin-top: 0;
+    }
+
+    .history-section {
+      margin-top: 40px;
+      width: 100%;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--input-border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 20px;
+      margin-right: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.3s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: var(--card-border);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .ver-card {
+      background: var(--card-bg);
+      border: var(--card-border);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .req-card {
+      background: rgba(255, 255, 255, 0.9);
+      /* ✅ High contrast white bg */
+      border: 1px solid var(--input-border);
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      /* Subtle shadow for depth */
+    }
+
+    .req-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      /* ✅ Dark Blue Muted Text */
+    }
+
+    .req-card b {
+      color: var(--text-main);
+      /* ✅ Black Text */
+      display: block;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Verifier Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="verifier.html" class="active">Verify</a>
+      <a href="verifier-dashboard.html">Dashboard</a>
+      <a href="index.html" onclick="localStorage.clear()" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container" style="flex-direction: column; max-width: 900px; margin: 0 auto; align-items: stretch;">
+
+    <!-- ✅ PROFILE CARD -->
+    <div class="ver-card" style="width: 100%; margin-bottom: 20px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div>
+          <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+            🏢 <span id="dispName">Verifier Name</span>
+          </h2>
+          <p id="dispOwner" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Owner: N/A</p>
+        </div>
+        <span id="dispStatus" class="badge pending">PENDING</span>
+      </div>
+
+      <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 3px;">Email</p>
+          <div id="dispEmail" style="font-weight: 500;">email@example.com</div>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 3px;">Phone</p>
+          <div id="dispPhone" style="font-weight: 500;">N/A</div>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 3px;">Address</p>
+          <div id="dispAddress" style="font-weight: 500;">N/A</div>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 3px;">Website</p>
+          <a id="dispWebsite" href="#" target="_blank" style="color: var(--primary);">N/A</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width: 100%; text-align: left;">
+      <h2 style="margin-bottom: 5px;">Verifier Dashboard</h2>
+      <p class="subtitle">Search, verify, and manage verification requests.</p>
+
+      <div class="form-group">
+        <input id="certificateId" placeholder="Enter Certificate ID to verify">
+      </div>
+
+      <div class="action-btn-group">
+        <button type="button" class="primary-btn" onclick="previewCertificate(event)" style="background: #a855f7;">👁️
+          Preview Official
+          Certificate</button>
+        <button type="button" class="primary-btn" onclick="requestVerification(event)"
+          style="background: #38bdf8; color: black;">📨
+          Request College</button>
+        <button type="button" class="primary-btn" onclick="verifyCertificate(event)"
+          style="background: #22c55e; color: black;">🔍 Verify
+          Blockchain</button>
+      </div>
+
+      <div id="verifiedBadge" style="display:none; margin-top:20px; text-align: center;">
+        <span class="badge verified" style="font-size: 1rem; padding: 10px 20px;">✔ VERIFIED CERTIFICATE</span>
+      </div>
+
+      <p id="msg" style="text-align: center; margin-top: 15px; font-weight: 500;"></p>
+    </div>
+
+    <!-- CERTIFICATE CANVAS -->
+    <canvas id="certificateCanvas" width="900" height="650"
+      style="display:none; margin-top: 30px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); width: 100%;"></canvas>
+
+    <!-- HISTORY -->
+    <div class="history-section">
+      <h3 style="margin-bottom: 15px;">📜 Request History</h3>
+      <div style="margin-bottom: 20px;">
+        <button class="filter-btn active" onclick="setFilter('ALL', event)">All</button>
+        <button class="filter-btn" onclick="setFilter('PENDING', event)">Pending</button>
+        <button class="filter-btn" onclick="setFilter('APPROVED', event)">Approved</button>
+        <button class="filter-btn" onclick="setFilter('REJECTED', event)">Rejected</button>
+      </div>
+
+      <div id="history">
+        <p style="text-align: center; color: var(--text-muted);">Loading history...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VERIFICATION MODAL -->
+  <div id="verificationModal" class="popup">
+    <div class="popup-box">
+      <div id="modalIcon" style="font-size: 3rem; margin-bottom: 10px;"></div>
+      <h3 id="modalTitle" style="color: white; margin-bottom: 10px;"></h3>
+      <p id="modalMessage" style="color: #cbd5e1;"></p>
+      <button onclick="closeModal()" style="background: white; color: black; margin-top: 15px;">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+
+    /* -------- GLOBAL ERROR HANDLER -------- */
+    window.onerror = function (message, source, lineno, colno, error) {
+      alert("JS Error: " + message + "\nLine: " + lineno);
+    };
+
+    /* -------- GLOBAL ERROR HANDLER -------- */
+    window.onerror = function (message, source, lineno, colno, error) {
+      alert("JS Error: " + message + "\nLine: " + lineno);
+    };
+
+    /* 👁️ PREVIEW OFFICIAL CERTIFICATE (SAME AS STUDENT) */
+    async function previewCertificate(event) {
+      if (event) event.preventDefault();
+      const msg = document.getElementById("msg");
+      const certId = document.getElementById("certificateId").value.trim();
+
+      if (!certId) {
+        msg.innerText = "❗ Certificate ID required";
+        msg.style.color = "#facc15";
+        return;
+      }
+
+      msg.innerText = "🔍 Checking certificate status...";
+      msg.style.color = "white";
+
+      try {
+        const res = await fetch(`${API}/student/view-certificate/${certId}`);
+        const result = await res.json();
+
+        if (!result.found) {
+          msg.innerHTML = "❌ <b>Invalid Certificate ID</b>";
+          msg.style.color = "#ef4444";
+          // Also show modal for consistency
+          showModal("error", "Invalid Certificate ID", "❌ <b>Certificate ID Not Found.</b><br>Please check the ID and try again.");
+          return;
+        }
+
+        msg.innerText = "✅ Opening Official Certificate...";
+        msg.style.color = "#38bdf8";
+
+        // OPEN THE EXACT URL STUDENT GETS
+        window.open(`${API}/certificates/view/${certId}`, "_blank");
+      } catch (err) {
+        console.error(err);
+        msg.innerText = "❌ Connection error";
+      }
+    }
+
+    /* 📨 REQUEST VERIFICATION */
+    async function requestVerification(event) {
+      if (event) event.preventDefault();
+      const msg = document.getElementById("msg");
+      const certId = document.getElementById("certificateId").value.trim();
+      const verifierId = localStorage.getItem("verifierId") || "6991dc6a41845300478f7e43";
+
+      if (!certId) {
+        msg.innerText = "❗ Certificate ID required";
+        msg.style.color = "#facc15";
+        return;
+      }
+
+      msg.innerText = "⏳ Sending Request...";
+      msg.style.color = "#38bdf8";
+
+      try {
+        const res = await fetch(`${API}/verifier/request-verification`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ certificateId: certId, verifierId })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          msg.innerHTML = "✅ Request sent to the issued college for verification.";
+          msg.style.color = "#22c55e";
+          alert("✅ Request sent to college!");
+          loadHistory();
+        } else {
+          msg.innerText = "❌ " + (data.message || "Failed");
+          msg.style.color = "#ef4444";
+        }
+      } catch (err) {
+        console.error(err);
+        msg.innerText = "❌ Server Error";
+      }
+    }
+
+    /* 🔍 VERIFY CERTIFICATE */
+    async function verifyCertificate(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      console.log("Verify Button Clicked");
+
+      const msg = document.getElementById("msg"); // Keep inline msg for fallback/history
+      const certId = document.getElementById("certificateId").value.trim();
+
+      if (!certId) {
+        msg.innerText = "❗ Certificate ID required";
+        msg.style.color = "#facc15";
+        return;
+      }
+
+      msg.innerText = "⛓️ Checking Blockchain Records...";
+      msg.style.color = "#38bdf8";
+      document.getElementById("verifiedBadge").style.display = "none";
+
+      try {
+        const res = await fetch(`${API}/verifier/verify-certificate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ certificateId: certId })
+        });
+        const data = await res.json();
+        console.log("API Response:", data); // CRITICAL DEBUG LOG
+
+        if (data.valid) {
+          console.log("Certificate is VALID. Status:", data.blockchainStatus);
+          // Inline Update
+          msg.innerHTML = "✅ <b>Verified through Blockchain</b>";
+          msg.style.color = "#22c55e";
+          document.getElementById("verifiedBadge").style.display = "block";
+          if (data.certificate) drawCertificate(data.certificate, true);
+
+          // SHOW MODAL based on Blockchain Status
+          let modalTitle = "Verified through Blockchain";
+          let modalMsg = "This certificate is authentic and secured on the blockchain.";
+          let modalType = "success";
+
+          if (data.blockchainStatus === "PENDING_NETWORK") {
+            modalTitle = "Verified (Database Only)";
+            modalMsg = "⚠️ <b>Blockchain Network Unreachable.</b><br>Verified using local system records only.";
+            modalType = "warning";
+          } else if (data.blockchainStatus === "VERIFIED") {
+            modalTitle = "Verified on Blockchain";
+            modalMsg = "✅ <b>Confirmed on Blockchain Ledger.</b><br>Certificate ID and Hash match perfectly.";
+            modalType = "success";
+            console.log("Setting Modal to VERIFIED success");
+          } else if (data.blockchainStatus === "REVOKED" || data.valid === false && data.reason === "REVOKED") {
+            modalTitle = "Certificate Revoked";
+            modalMsg = "❌ <b>This Certificate has been REVOKED.</b><br>It is no longer valid.";
+            modalType = "error";
+          }
+
+          console.log("Calling showModal with:", modalType, modalTitle);
+          showModal(modalType, modalTitle, modalMsg);
+        } else {
+          // Inline Update
+          msg.innerHTML = "❌ <b>Verification Failed</b>";
+          msg.style.color = "#ef4444";
+          document.getElementById("verifiedBadge").style.display = "none";
+
+          let errorTitle = "Invalid Certificate";
+          let failReason = data.message || "Certificate not found, revoked, or tampered with.";
+
+          // specific check for "Certificate not found"
+          if (data.reason === "Certificate not found") {
+            errorTitle = "Invalid Certificate ID";
+            failReason = "❌ <b>Certificate ID Not Found.</b><br>Please check the ID and try again.";
+          }
+
+          // specific check for "TAMPERED"
+          if (data.reason === "TAMPERED" || data.blockchainStatus === "OFF_CHAIN") {
+            errorTitle = "Tampered Certificate";
+            failReason = "❌ <b>Blockchain Mismatch.</b><br>The certificate data does not match the blockchain record. It may have been altered.";
+          }
+
+          // specific check for "REVOKED"
+          if (data.reason === "REVOKED") {
+            errorTitle = "Certificate Revoked";
+            failReason = "❌ <b>REVOKED.</b><br>This certificate was revoked by the issuer.";
+          }
+
+          showModal("error", errorTitle, failReason);
+        }
+
+      } catch (err) {
+        console.error(err);
+        msg.innerText = "❌ Verification service unavailable";
+        showModal("error", "Service Error", err.message);
+      }
+    }
+
+    /* MODAL FUNCTIONS */
+    function showModal(type, title, message) {
+      const modal = document.getElementById("verificationModal");
+      const icon = document.getElementById("modalIcon");
+      const titleEl = document.getElementById("modalTitle");
+      const msgEl = document.getElementById("modalMessage");
+
+      modal.style.display = "flex";
+      modal.setAttribute("style", "display: flex !important; z-index: 999999 !important;");
+      titleEl.innerText = title;
+      msgEl.innerHTML = message; // Allow HTML for bolding
+
+      if (type === "success") {
+        icon.innerText = "✅";
+        titleEl.style.color = "#22c55e";
+      } else if (type === "warning") {
+        icon.innerText = "⚠️";
+        titleEl.style.color = "#facc15";
+      } else {
+        icon.innerText = "❌";
+        titleEl.style.color = "#ef4444";
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("verificationModal").style.display = "none";
+    }
+
+    /* 🎨 PREMIUM DRAW CERTIFICATE */
+    function drawCertificate(cert, isValid) {
+      const canvas = document.getElementById("certificateCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.style.display = "block";
+      canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Theme
+      let mainColor = "#1e3a8a"; // UG
+      let title = cert.certificateType + " DEGREE";
+
+      if (cert.certificateType === "PG") mainColor = "#4c0519";
+      if (cert.certificateType === "SSLC") {
+        mainColor = "#064e3b";
+        title = "SECONDARY SCHOOL LEAVING CERTIFICATE";
+      }
+
+      // BG
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Border
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = 30;
+      ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+
+      ctx.textAlign = "center";
+
+      // Header
+      ctx.fillStyle = mainColor;
+      ctx.font = "bold 40px 'Georgia', serif";
+      ctx.fillText(title, canvas.width / 2, 100);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "20px Arial";
+      ctx.fillText("OFFICIAL ACADEMIC RECORD", canvas.width / 2, 140);
+
+      // Body
+      ctx.fillStyle = "#334155";
+      ctx.font = "24px Arial";
+      ctx.fillText("This is to certify that", canvas.width / 2, 240);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 60px 'Times New Roman', serif";
+      ctx.fillText(cert.studentName.toUpperCase(), canvas.width / 2, 320);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "22px Arial";
+      ctx.fillText("has successfully completed the requirements for", canvas.width / 2, 380);
+
+      ctx.fillStyle = mainColor;
+      ctx.font = "bold 36px 'Georgia', serif";
+      ctx.fillText(cert.course, canvas.width / 2, 440);
+
+      // Footer
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(`ID: ${cert.certificateId}`, 70, 540);
+
+      // ✅ Show Academic Year
+      const duration = cert.academicYear || (cert.yearOfPassing ? `...-${cert.yearOfPassing}` : 'N/A');
+      ctx.fillText(`ACADEMIC YEAR: ${duration}`, 70, 565);
+
+      ctx.fillText(`COLLEGE: ${cert.issuedByCollege || 'SYSTEM'}`, 70, 590);
+
+      // Verification Watermark
+      if (isValid) {
+        ctx.save();
+        ctx.globalAlpha = 0.15;
+        ctx.fillStyle = "green";
+        ctx.font = "bold 120px Arial";
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(-Math.PI / 8);
+        ctx.textAlign = "center";
+        ctx.fillText("VERIFIED", 0, 0);
+        ctx.restore();
+
+        // Small Seal
+        ctx.beginPath();
+        ctx.arc(canvas.width - 120, 540, 50, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(34, 197, 94, 0.1)";
+        ctx.fill();
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#15803d";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("BLOCKCHAIN", canvas.width - 120, 535);
+        ctx.fillText("SECURE", canvas.width - 120, 552);
+
+        // ✅ DRAW QR CODE (Bottom Right)
+        if (cert.qrCode) {
+          const qrImg = new Image();
+          qrImg.onload = function () {
+            // Draw QR code near the seal
+            ctx.drawImage(qrImg, canvas.width - 170, 490, 100, 100);
+
+            // Add label
+            ctx.fillStyle = "#000";
+            ctx.font = "bold 10px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("SCAN TO VERIFY", canvas.width - 120, 605);
+          };
+          qrImg.src = cert.qrCode;
+        }
+      }
+    }
+
+    /* 📜 HISTORY */
+    let currentFilter = "ALL";
+    const historyContainer = document.getElementById("history");
+
+    function setFilter(f, event) {
+      if (event) event.preventDefault();
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      loadHistory();
+    }
+
+    async function loadHistory() {
+      const verifierId = localStorage.getItem("verifierId") || "6991dc6a41845300478f7e43";
+      try {
+        const res = await fetch(`${API}/verifier/my-requests/${verifierId}`);
+        const data = await res.json();
+
+        const historyContainer = document.getElementById("history");
+        historyContainer.innerHTML = "";
+
+        if (!data.data || data.data.length === 0) {
+          historyContainer.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No verification requests found.</p>';
+          return;
+        }
+
+        const filtered = data.data.filter(r => currentFilter === "ALL" || r.status === currentFilter);
+
+        if (filtered.length === 0) {
+          historyContainer.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No requests match this filter.</p>';
+          return;
+        }
+
+        historyContainer.innerHTML = filtered.map(r => {
+          let badgeClass = "pending";
+          let statusIcon = "⏳";
+          if (r.status === "APPROVED") { badgeClass = "verified"; statusIcon = "✅"; }
+          if (r.status === "REJECTED") { badgeClass = "revoked"; statusIcon = "❌"; }
+
+          return `
+            <div class="req-card">
+              <div>
+                <b style="font-size: 1rem; display: block; margin-bottom: 4px;">${r.certificateId}</b>
+                <p style="font-size: 0.8rem;">Requested: ${new Date(r.requestedAt).toLocaleString()}</p>
+                ${r.adminMessage ? `<p style="font-size: 0.8rem; color: #ef4444; margin-top: 4px;">💬 ${r.adminMessage}</p>` : ''}
+              </div>
+              <div style="text-align: right;">
+                <span class="badge ${badgeClass}" style="font-size: 0.75rem; display: inline-flex; align-items: center; gap: 5px;">
+                  ${statusIcon} ${r.status}
+                </span>
+                ${r.respondedAt ? `<p style="font-size: 0.75rem; margin-top: 5px;">${new Date(r.respondedAt).toLocaleDateString()}</p>` : ''}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById("history").innerHTML = '<p style="text-align: center; color: var(--text-muted);">Failed to load history.</p>';
+      }
+    }
+
+    /* 👤 LOAD PROFILE */
+    async function loadProfile() {
+      const token = localStorage.getItem("verifierToken");
+      if (!token) return;
+
+      try {
+        const res = await fetch("http://localhost:4000/verifier/me", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+
+        if (!res.ok) {
+          console.warn("Session expired or invalid token");
+          localStorage.clear();
+          window.location.replace("verifier-login.html");
+          return;
+        }
+
+        const data = await res.json();
+        if (data.success && data.verifier) {
+          const v = data.verifier;
+
+          // Update UI
+          document.getElementById("dispName").innerText = v.name || "Unknown Verifier";
+          document.getElementById("dispEmail").innerText = v.email || "N/A";
+          document.getElementById("dispOwner").innerText = "Owner: " + (v.ownerName || "N/A");
+          document.getElementById("dispPhone").innerText = v.phone || "N/A";
+          document.getElementById("dispAddress").innerText = v.address || "N/A";
+
+          const statusBadge = document.getElementById("dispStatus");
+          statusBadge.innerText = v.status || "PENDING";
+          statusBadge.className = "badge " + (v.status === "APPROVED" ? "verified" : "pending");
+
+          const siteEl = document.getElementById("dispWebsite");
+          if (v.website) {
+            siteEl.href = v.website.startsWith("http") ? v.website : "https://" + v.website;
+            siteEl.innerText = v.website;
+          } else {
+            siteEl.innerText = "N/A";
+            siteEl.removeAttribute("href");
+            siteEl.style.color = "var(--text-muted)";
+          }
+
+          // Update LocalStorage for backup/other pages
+          localStorage.setItem("verifierName", v.name);
+          localStorage.setItem("verifierId", v._id);
+          localStorage.setItem("verifierEmail", v.email);
+        }
+      } catch (err) {
+        console.error("Failed to load profile", err);
+      }
+    }
+
+    // Initial Load
+    loadProfile();
+    loadHistory();
+  </script>
+
+</body>
+
+</html>

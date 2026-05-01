@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Analytics</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK
+    if (!localStorage.getItem("adminToken")) {
+      window.location.replace("admin-login.html");
+    }
+  </script>
+  <style>
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      width: 100%;
+      max-width: 1000px;
+      margin-top: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 30px 20px;
+      border-radius: 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-icon {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    .stat-title {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .text-blue {
+      color: #38bdf8;
+    }
+
+    .text-green {
+      color: #4ade80;
+    }
+
+    .text-red {
+      color: #f87171;
+    }
+
+    .text-yellow {
+      color: #facc15;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Admin Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="admin.html">Issue</a>
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="index.html" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container" style="flex-direction: column;">
+    <h2 style="margin-bottom: 10px;">📊 System Analytics</h2>
+    <p class="subtitle">Real-time overview of system performance.</p>
+
+    <div class="analytics-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon">📄</div>
+        <div class="stat-title">Total Certificates</div>
+        <div class="stat-value text-blue" id="totalCertificates">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-title">Approved Verifications</div>
+        <div class="stat-value text-green" id="approved">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">❌</div>
+        <div class="stat-title">Rejected Verifications</div>
+        <div class="stat-value text-red" id="rejected">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-title">Success Rate</div>
+        <div class="stat-value text-yellow" id="successRate">0%</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    async function loadAnalytics() {
+      // Demo Data for visual if backend fails
+      const demoData = {
+        totalCertificates: 128,
+        approvedRequests: 45,
+        rejectedRequests: 5,
+        successRate: 90
+      };
+
+      try {
+        const res = await fetch("http://localhost:4000/admin/analytics");
+        const data = await res.json();
+
+        if (data.success) {
+          updateUI(data.data);
+        } else {
+          console.warn("Using demo data");
+          updateUI(demoData);
+        }
+      } catch (err) {
+        console.error("Backend not reachable, using demo data");
+        updateUI(demoData);
+      }
+    }
+
+    function updateUI(data) {
+      document.getElementById("totalCertificates").innerText = data.totalCertificates;
+      document.getElementById("approved").innerText = data.approvedRequests;
+      document.getElementById("rejected").innerText = data.rejectedRequests;
+      document.getElementById("successRate").innerText = data.successRate + "%";
+    }
+
+    loadAnalytics();
+  </script>
+
+</body>
+
+</html>

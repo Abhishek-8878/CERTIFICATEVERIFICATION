@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issued Certificates - Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .table-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: var(--glass-shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-main);
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .action-select {
+            padding: 8px;
+            border-radius: 6px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        // ✅ STRICT SESSION CHECK
+        if (!localStorage.getItem("adminToken")) {
+            window.location.replace("admin-login.html");
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">🛡️ Admin Portal</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="admin.html">Issue</a>
+            <a href="admin-dashboard.html">Dashboard</a>
+            <a href="index.html" style="color: #ef4444;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2>🎓 Issued Certificates Repository</h2>
+            <button onclick="location.href='admin-dashboard.html'" class="secondary-btn" style="width: auto;">← Back to
+                Dashboard</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Certificate ID</th>
+                        <th>Student Name</th>
+                        <th>College</th>
+                        <th>Course (Year)</th>
+                        <th>Date Issued</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="certTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align:center;">Loading certificates...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:4000";
+
+        async function loadCertificates() {
+            try {
+                const res = await fetch(`${API}/admin/issued-certificates`);
+                const data = await res.json();
+                const tbody = document.getElementById("certTableBody");
+
+                if (data.success && data.data.length > 0) {
+                    tbody.innerHTML = data.data.map(c => `
+                        <tr>
+                            <td style="font-family:monospace; color:var(--primary); font-weight:bold;">${c.certificateId}</td>
+                            <td>${c.studentName}</td>
+                            <td>${c.issuedByCollege || 'System Admin'}</td>
+                            <td>${c.course} <span style="color:var(--text-muted)">(${c.yearOfPassing})</span></td>
+                            <td>${new Date(c.createdAt).toLocaleDateString()}</td>
+                            <td>
+                                <select onchange="handleAction(this)" class="action-select">
+                                    <option value="">👁️ Review...</option>
+                                    <option value="${c.certificateId}">View Certificate</option>
+                                    <option value="${c.certificateId}">Verify on Blockchain</option>
+                                    <option value="REVOKE:${c.certificateId}" style="color:red; font-weight:bold;">❌ Revoke Certificate</option>
+                                </select>
+                            </td>
+                        </tr>
+                    `).join("");
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">No certificates issued yet.</td></tr>';
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById("certTableBody").innerHTML = '<tr><td colspan="6" style="text-align:center; color:#ef4444;">Failed to load data.</td></tr>';
+            }
+        }
+
+        async function handleAction(select) {
+            const val = select.value;
+            if (!val) return;
+
+            // Reset select
+            select.value = "";
+
+            if (val.startsWith("REVOKE:")) {
+                const certId = val.split(":")[1];
+                if (confirm(`⚠️ ARE YOU SURE you want to REVOKE certificate ${certId}?\n\nThis action cannot be undone and will be recorded on the blockchain.`)) {
+                    await revokeCertificate(certId);
+                }
+            } else {
+                window.open(`${API}/certificates/view/${val}`, '_blank');
+            }
+        }
+
+        async function revokeCertificate(certId) {
+            try {
+                const res = await fetch(`${API}/admin/revoke-certificate/${certId}`, { method: "POST" });
+                const data = await res.json();
+                if (data.success) {
+                    alert("✅ Certificate Revoked Successfully!");
+                    loadCertificates();
+                } else {
+                    alert("❌ Failed: " + data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server error");
+            }
+        }
+
+        loadCertificates();
+    </script>
+
+</body>
+
+</html>

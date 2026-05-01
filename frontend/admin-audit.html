@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Audit Logs</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK
+    if (!localStorage.getItem("adminToken")) {
+      window.location.replace("admin-login.html");
+    }
+  </script>
+  <style>
+    .filters {
+      background: rgba(15, 23, 42, 0.6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 15px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      position: sticky;
+      top: 70px;
+      /* Below navbar */
+      z-index: 900;
+      backdrop-filter: blur(10px);
+    }
+
+    .filters select,
+    .filters input {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 0.9rem;
+      width: auto;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .filters button {
+      width: auto;
+      padding: 8px 20px;
+      margin-top: 0;
+    }
+
+    .table-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(30, 41, 59, 0.4);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 15px 20px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--primary);
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge.approved {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .badge.rejected {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Admin Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="admin.html">Issue</a>
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="index.html" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <select id="roleFilter">
+      <option value="">All Roles</option>
+      <option value="COLLEGE">College</option>
+      <option value="VERIFIER">Verifier</option>
+    </select>
+    <input id="targetFilter" placeholder="Search...">
+    <input type="date" id="fromDate">
+    <input type="date" id="toDate">
+    <button class="primary-btn" onclick="applyFilters()">Apply Filters</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th>
+          <th>Role</th>
+          <th>Target Entity</th>
+          <th>Performed By</th>
+          <th>Date & Time</th>
+        </tr>
+      </thead>
+      <tbody id="auditBody">
+        <tr>
+          <td colspan="5" class="empty-state">Loading logs...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+    let ALL_LOGS = [];
+
+    async function loadAuditLogs() {
+      const body = document.getElementById("auditBody");
+
+      try {
+        const res = await fetch(`${API}/admin/audit-logs`);
+        const data = await res.json();
+
+        if (data.success) {
+          ALL_LOGS = data.data;
+          renderLogs(ALL_LOGS);
+        } else {
+          showEmptyState(data.message || "Failed to load logs");
+        }
+      } catch (err) {
+        console.error(err);
+        showEmptyState("Error connecting to server");
+      }
+    }
+
+    function showEmptyState(msg) {
+      const body = document.getElementById("auditBody");
+      body.innerHTML = `<tr><td colspan='5' class='empty-state'>${msg}</td></tr>`;
+      console.log("Empty state shown with message:", msg);
+    }
+
+    function renderLogs(logs) {
+      const body = document.getElementById("auditBody");
+      body.innerHTML = "";
+
+      if (logs.length === 0) {
+        body.innerHTML = "<tr><td colspan='5' class='empty-state'>No matches found</td></tr>";
+        return;
+      }
+
+      logs.forEach(log => {
+        let badgeClass = "";
+        const action = log.action.toUpperCase();
+
+        if (action.includes("APPROVE") || action.includes("ISSUED")) {
+          badgeClass = "approved";
+        } else if (action.includes("REJECT") || action.includes("REVOKED")) {
+          badgeClass = "rejected";
+        }
+
+        body.innerHTML += `
+          <tr>
+            <td><span class="badge ${badgeClass}">${log.action}</span></td>
+            <td>${log.role}</td>
+            <td>${log.target}</td>
+            <td>${log.performedBy}</td>
+            <td>${new Date(log.createdAt).toLocaleString()}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function applyFilters() {
+      const role = document.getElementById("roleFilter").value;
+      const target = document.getElementById("targetFilter").value.toLowerCase();
+      // Simple client-side filter
+      const filtered = ALL_LOGS.filter(l => {
+        return (!role || l.role === role) &&
+          (!target || l.target.toLowerCase().includes(target));
+      });
+      renderLogs(filtered);
+    }
+
+    loadAuditLogs();
+  </script>
+
+</body>
+
+</html>

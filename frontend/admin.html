@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Issue Certificate</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK
+    if (!localStorage.getItem("adminToken")) {
+      window.location.replace("admin-login.html");
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Admin Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="admin.html" class="active">Issue</a>
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="index.html" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>Issue Certificate</h2>
+      <p class="subtitle">Generate a secure blockchain-based certificate.</p>
+
+      <div class="form-group">
+        <label>Certificate Details</label>
+        <input id="certificateId" placeholder="Certificate ID">
+      </div>
+      <div class="form-group">
+        <input id="studentName" placeholder="Student Name">
+      </div>
+      <div class="form-group">
+        <input id="studentId" placeholder="Student ID">
+      </div>
+      <div class="form-group">
+        <input id="course" placeholder="Course Name">
+      </div>
+      <div class="form-group">
+        <label>Certificate Type</label>
+        <select id="certificateType"
+          style="width: 100%; padding: 12px; border-radius: 10px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--input-border);">
+          <option value="UG">Undergraduate (UG)</option>
+          <option value="PG">Postgraduate (PG)</option>
+          <option value="SSLC">SSLC / School</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <input id="issuedBy" placeholder="Issued By (Organization Name)">
+      </div>
+      <div class="form-group">
+        <input id="collegeId" placeholder="College MongoDB ID (Required)">
+      </div>
+      <div class="form-group">
+        <input id="yearOfPassing" type="number" placeholder="Year of Passing (e.g. 2024)">
+      </div>
+
+      <button id="issueBtn" class="primary-btn" onclick="issueCertificate()">Issue Certificate</button>
+
+      <pre id="result"></pre>
+    </div>
+  </div>
+
+  <!-- POPUP -->
+  <div id="popup" class="popup">
+    <div class="popup-box">
+      <p id="popupMsg"></p>
+      <button onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    /* ---------------- POPUP ---------------- */
+    const popup = document.getElementById("popup");
+    const popupMsg = document.getElementById("popupMsg");
+
+    function showPopup(msg) {
+      popupMsg.innerText = msg;
+      popup.style.display = "flex";
+    }
+
+    function closePopup() {
+      popup.style.display = "none";
+    }
+
+    /* ---------------- ISSUE CERTIFICATE ---------------- */
+    async function issueCertificate() {
+      const certificateId = document.getElementById("certificateId");
+      const studentName = document.getElementById("studentName");
+      const studentId = document.getElementById("studentId");
+      const course = document.getElementById("course");
+      const issuedBy = document.getElementById("issuedBy");
+      const issueBtn = document.getElementById("issueBtn");
+      const result = document.getElementById("result");
+
+      const certificateType = document.getElementById("certificateType").value;
+      const collegeId = document.getElementById("collegeId").value.trim();
+      const yearOfPassing = document.getElementById("yearOfPassing").value.trim();
+
+      const certificateIdVal = certificateId.value.trim();
+      const studentNameVal = studentName.value.trim();
+      const courseVal = course.value.trim();
+
+      // ✅ FRONTEND VALIDATION
+      if (!certificateIdVal || !studentNameVal || !courseVal || !collegeId || !yearOfPassing) {
+        showPopup("All fields are required");
+        return;
+      }
+
+      issueBtn.disabled = true;
+      issueBtn.innerText = "Issuing...";
+
+      try {
+        const res = await fetch("http://localhost:4000/admin/issue-certificate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            certificateId: certificateIdVal,
+            studentName: studentNameVal,
+            studentId: studentId.value.trim(),
+            course: courseVal,
+            issuedByCollege: issuedBy.value.trim(),
+            certificateType,
+            collegeId,
+            yearOfPassing
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showPopup(data.error || "Failed to issue certificate");
+          return;
+        }
+
+        showPopup("✅ Certificate issued successfully");
+
+        // Show response nicely
+        result.style.display = "block";
+        result.textContent = JSON.stringify(data, null, 2);
+
+        // Optional: clear inputs
+        certificateId.value = "";
+        studentName.value = "";
+        studentId.value = "";
+        course.value = "";
+        issuedBy.value = "";
+
+      } catch (err) {
+        console.error(err);
+        showPopup("Server error while issuing certificate");
+      } finally {
+        issueBtn.disabled = false;
+        issueBtn.innerText = "Issue Certificate";
+      }
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>SSLC Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #064e3b;
+      /* Deep Forest Green */
+      --secondary: #059669;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .certificate-container {
+      width: 900px;
+      height: 650px;
+      background: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      border: 15px solid var(--primary);
+    }
+
+    .content {
+      padding: 50px;
+      text-align: center;
+      height: calc(100% - 100px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid rgba(6, 78, 59, 0.1);
+      margin: 10px;
+    }
+
+    .header {
+      border-bottom: 2px double var(--primary);
+      padding-bottom: 15px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: var(--primary);
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .student-name {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 25px 0;
+      text-transform: uppercase;
+    }
+
+    .text {
+      font-size: 19px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .info-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      margin-top: 40px;
+      text-align: left;
+    }
+
+    .qr-box {
+      background: #f1f5f9;
+      padding: 10px;
+      width: fit-content;
+      border-radius: 8px;
+    }
+
+    .qr-box img {
+      width: 100px;
+      height: 100px;
+      display: block;
+    }
+
+    .qr-text {
+      font-size: 9px;
+      text-align: center;
+      margin-top: 4px;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .center-meta {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .signature-box {
+      text-align: right;
+    }
+
+    .sig-line {
+      border-top: 1px solid var(--text);
+      margin-top: 40px;
+      padding-top: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="certificate-container">
+    <div class="content">
+      <div class="header">
+        <h1>SECONDARY SCHOOL LEAVING CERTIFICATE</h1>
+        <p style="font-weight: bold; color: var(--muted); margin: 5px 0;">DEPARTMENT OF PUBLIC INSTRUCTION</p>
+      </div>
+
+      <div>
+        <div class="text">This is to certify that</div>
+        <div class="student-name">{{studentName}}</div>
+        <div class="text">
+          has satisfactorily completed the prescribed secondary education course in
+          <span class="highlight">{{course}}</span>
+        </div>
+        <div class="text" style="margin-top: 10px;">
+          Year of Graduation: <span class="highlight">{{yearOfPassing}}</span>
+        </div>
+      </div>
+
+      <div class="info-footer">
+        <div class="qr-box">
+          <img src="{{qrCode}}" alt="Verification QR">
+          <div class="qr-text">VERIFIED RECORD</div>
+        </div>
+
+        <div class="center-meta">
+          ID: {{certificateId}}<br>
+          School: {{issuedByCollege}}
+        </div>
+
+        <div class="signature-box">
+          <div class="sig-line">Head of Institution</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

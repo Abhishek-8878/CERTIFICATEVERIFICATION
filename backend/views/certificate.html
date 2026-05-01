@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Certificate</title>
+
+  <style>
+    :root {
+      --themeColor: #000;
+    }
+
+    body {
+      background: #e5e7eb;
+      font-family: Georgia, serif;
+    }
+
+    .certificate {
+      width: 900px;
+      height: 650px;
+      margin: 40px auto;
+      padding: 40px;
+      background: white;
+      border: 6px solid var(--themeColor);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watermark {
+      position: absolute;
+      inset: 0;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 60%;
+      opacity: 0.08;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .logo {
+      height: 80px;
+    }
+
+    h1, h2 {
+      color: var(--themeColor);
+      margin-top: 10px;
+    }
+
+    .content {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .student {
+      font-size: 32px;
+      margin: 15px 0;
+    }
+
+    .course {
+      font-size: 22px;
+    }
+
+    .meta {
+      margin-top: 30px;
+      font-size: 14px;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      color: gray;
+    }
+  </style>
+</head>
+
+<body style="--themeColor: {{themeColor}}">
+
+<div class="certificate">
+  <div class="watermark" style="background-image: url('{{watermark}}');"></div>
+
+  <div class="header">
+    <img class="logo" src="{{logo}}" alt="College Logo">
+    <h1>{{collegeName}}</h1>
+  </div>
+
+  <div class="content">
+    <h2>Certificate of Completion</h2>
+
+    <p>This is to certify that</p>
+    <div class="student">{{studentName}}</div>
+
+    <p>has successfully completed</p>
+    <div class="course">{{course}}</div>
+
+    <div class="meta">
+      Certificate ID: {{certificateId}} <br>
+      Issued by: {{issuedBy}}
+    </div>
+  </div>
+
+  <div class="footer">
+    Verified via Blockchain
+  </div>
+</div>
+
+</body>
+</html>

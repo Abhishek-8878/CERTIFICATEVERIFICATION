@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK
+    if (!localStorage.getItem("adminToken")) {
+      window.location.replace("admin-login.html");
+    }
+
+    async function loadStats() {
+      // Stats loading logic can go here
+    }
+  </script>
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .dash-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: var(--card-border);
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .dash-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+
+    .dash-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .dash-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .dash-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Admin Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="admin.html">Issue</a>
+      <a href="admin-dashboard.html" class="active">Dashboard</a>
+      <a href="index.html" onclick="localStorage.clear()" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="dashboard-grid">
+
+      <!-- APPROVALS -->
+      <div class="dash-card" onclick="location.href='admin-approve.html'">
+        <div class="dash-icon">🏫</div>
+        <div class="dash-title">College & Verifier Approval</div>
+        <div class="dash-desc">Verify institutions before allowing certificate issuance</div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="dash-card" onclick="location.href='admin-analytics.html'">
+        <div class="dash-icon">📊</div>
+        <div class="dash-title">System Analytics</div>
+        <div class="dash-desc">View certificates, verification stats & success rates</div>
+      </div>
+
+      <!-- AUDIT LOGS -->
+      <div class="dash-card" onclick="location.href='admin-audit.html'">
+        <div class="dash-icon">🧾</div>
+        <div class="dash-title">Audit Logs</div>
+        <div class="dash-desc">Track who approved or rejected colleges & verifiers</div>
+      </div>
+
+      <!-- ISSUED CERTIFICATES -->
+      <div class="dash-card" onclick="location.href='admin-issued.html'">
+        <div class="dash-icon">🎓</div>
+        <div class="dash-title">Issued Certificates</div>
+        <div class="dash-desc">View all issued certificates</div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+
+</html>

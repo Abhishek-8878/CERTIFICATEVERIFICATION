@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>College Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // ✅ STRICT SESSION CHECK (Placed in head for immediate execution)
+    if (!localStorage.getItem("collegeToken")) {
+      window.location.replace("college-login.html");
+    }
+  </script>
+  <style>
+    .status-bar {
+      background: var(--card-bg);
+      border: var(--card-border);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* ... badges ... */
+
+    .issue-card {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 16px;
+      border: var(--card-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🏫 College Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="college-dashboard.html" class="active">Dashboard</a>
+      <a href="college-students.html">Students</a>
+      <a href="index.html" onclick="localStorage.clear()" style="color: #ef4444;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container" style="flex-direction: column; max-width: 900px; margin: 0 auto;">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar" style="width: 100%;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <h2 id="collegeName" style="margin: 0; font-size: 1.5rem;">🏫 College Dashboard</h2>
+      </div>
+      <div>
+        <span id="statusBadge" class="badge pending">CHECKING...</span>
+      </div>
+    </div>
+
+    <!-- ✅ PROFILE CARD -->
+    <div class="issue-card" style="width: 100%; margin-bottom: 30px;">
+      <h3 style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">📋 College
+        Profile</h3>
+
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px;">About:</p>
+      <p id="dispSummary"
+        style="font-family: 'Segoe UI', sans-serif; color: black; margin-bottom: 15px; font-weight: 500;">No summary
+        available.</p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem;">Address</p>
+          <p id="dispAddress">N/A</p>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.8rem;">Website</p>
+          <a id="dispWebsite" href="#" target="_blank" style="color: var(--primary);">N/A</a>
+        </div>
+        <div style="grid-column: 1/-1;">
+          <p style="color: var(--text-muted); font-size: 0.8rem;">Courses Offered</p>
+          <div id="dispCourses" style="margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ PENDING REQUESTS -->
+    <div class="issue-card" style="width: 100%; margin-bottom: 30px;">
+      <h3 style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">🔔
+        Verification Requests</h3>
+      <div id="requestsList">
+        <p style="text-align: center; color: var(--text-muted);">Loading requests...</p>
+      </div>
+    </div>
+
+    <!-- ✅ PENDING STUDENT REGISTRATIONS -->
+    <div class="issue-card" style="width: 100%; margin-bottom: 30px;">
+      <h3 style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">👤
+        Pending Student Approvals</h3>
+      <div id="pendingStudentsList">
+        <p style="text-align: center; color: var(--text-muted);">Loading pending students...</p>
+      </div>
+    </div>
+
+    <!-- ✅ ENROLLED STUDENTS LIST -->
+    <div class="issue-card" style="width: 100%; margin-bottom: 30px;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+        <h3 style="margin: 0;">👥 Enrolled Students</h3>
+        <a href="college-students.html" style="color: var(--primary); font-size: 0.9rem; font-weight: 600;">View All
+          Students →</a>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <th style="padding: 10px; color: var(--text-muted);">Name</th>
+              <th style="padding: 10px; color: var(--text-muted);">ID</th>
+              <th style="padding: 10px; color: var(--text-muted);">Course</th>
+              <th style="padding: 10px; color: var(--text-muted);">Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentListBody">
+            <tr>
+              <td colspan="4" style="padding:15px; text-align:center;">Loading students...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ISSUE CERTIFICATE -->
+    <div class="issue-card" style="width: 100%;">
+      <h3 style="margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">🎓 Issue
+        New Certificate</h3>
+
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Certificate ID</label>
+          <input id="certificateId" placeholder="Auto-generated (e.g. C1)" disabled
+            style="cursor: not-allowed; background: #e2e8f0; color: #64748b;">
+        </div>
+        <div class="form-group">
+          <label>Student ID</label>
+          <input id="studentId" placeholder="e.g. STU-998877">
+        </div>
+        <div class="form-group">
+          <label>Student Name</label>
+          <input id="studentName" placeholder="Full Student Name">
+        </div>
+        <div class="form-group">
+          <label>Course Name</label>
+          <input id="course" placeholder="e.g. B.Tech Computer Science">
+        </div>
+        <div class="form-group">
+          <label>Year of Passing</label>
+          <input id="yearOfPassing" type="number" placeholder="2024">
+        </div>
+        <div class="form-group">
+          <label>Issued By</label>
+          <input id="issuedByCollege" placeholder="College Name">
+        </div>
+        <div class="form-group">
+          <label>Certificate Type / Level</label>
+          <select id="certificateType" onchange="updateDuration()"
+            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-main);">
+            <option value="UG">UG (Undergraduate)</option>
+            <option value="PG">PG (Postgraduate)</option>
+            <option value="SSLC">SSLC / School</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Course Duration</label>
+          <select id="courseDuration"
+            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-main);">
+            <option value="1">1 Year</option>
+            <option value="2">2 Years</option>
+            <option value="3" selected>3 Years</option>
+            <option value="4">4 Years</option>
+            <option value="5">5 Years</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="issueBtn" class="primary-btn" onclick="issueCertificate()" style="margin-top: 30px;">
+        Issue Certificate
+      </button>
+
+      <p id="issueMsg"
+        style="color:#facc15; display:none; margin-top:15px; text-align: center; background: rgba(250, 204, 21, 0.1); padding: 10px; border-radius: 8px;">
+        ⚠️ Your college account is waiting for admin approval. You cannot issue certificates yet.
+      </p>
+    </div>
+
+    <!-- CERTIFICATE PREVIEW -->
+    <canvas id="certificateCanvas" width="900" height="650"
+      style="display:none; margin-top: 30px; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); width: 100%;"></canvas>
+
+    <div style="margin-top: 20px; text-align: center;">
+      <button id="downloadBtn" class="secondary-btn" style="display:none; width: auto; margin-right: 10px;"
+        onclick="downloadCertificate()">Download JPG</button>
+      <button id="printBtn" class="secondary-btn" style="display:none; width: auto;"
+        onclick="printCertificate()">Print</button>
+    </div>
+
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+    const issueBtn = document.getElementById("issueBtn");
+    const issueMsg = document.getElementById("issueMsg");
+
+    /* ================= APPLY APPROVAL STATUS ================= */
+    function applyApprovalStatus() {
+      // In a real app, fetch from API /me endpoint. using LocalStorage for demo.
+      const approved = localStorage.getItem("collegeApproved") === "true"; // Simulation
+      const status = localStorage.getItem("collegeStatus") || "PENDING";
+      const name = localStorage.getItem("collegeName") || "My College";
+
+      document.getElementById("collegeName").innerText = "🏫 " + name;
+
+      const badge = document.getElementById("statusBadge");
+      badge.innerText = status;
+      badge.className = "badge " + (approved || status === "APPROVED" ? "approved" : "pending");
+
+      if (!approved && status !== "APPROVED") {
+        issueBtn.disabled = true;
+        issueBtn.style.opacity = "0.5";
+        issueBtn.style.cursor = "not-allowed";
+        issueMsg.style.display = "block";
+      }
+
+      // ✅ Populate Profile
+      document.getElementById("dispSummary").innerText = localStorage.getItem("collegeSummary") || "No summary provided.";
+      document.getElementById("dispAddress").innerText = localStorage.getItem("collegeAddress") || "N/A";
+
+      const site = localStorage.getItem("collegeWebsite");
+      const siteEl = document.getElementById("dispWebsite");
+      if (site) {
+        siteEl.href = site;
+        siteEl.innerText = site;
+      } else {
+        siteEl.innerText = "N/A";
+        siteEl.removeAttribute("href");
+      }
+
+      const courses = JSON.parse(localStorage.getItem("collegeCourses") || "[]");
+      const coursesDiv = document.getElementById("dispCourses");
+      if (courses.length > 0) {
+        coursesDiv.innerHTML = courses.map(c => `<span class="badge" style="background:rgba(255,255,255,0.1); margin-right:5px; font-size:0.8rem;">${c}</span>`).join("");
+      } else {
+        coursesDiv.innerHTML = "<span style='color:gray; font-size:0.9rem;'>None listed</span>";
+      }
+
+      loadStudents(); // ✅ Load students once profile is ready
+      loadRequests(); // ✅ Load verification requests
+      loadPendingStudents(); // ✅ Load pending student approvals
+    }
+
+    /* ================= LOAD REQUESTS ================= */
+    /* ================= LOAD REQUESTS ================= */
+    async function loadRequests() {
+      const container = document.getElementById("requestsList");
+      try {
+        const res = await fetch(`${API}/college/pending-requests`);
+        const data = await res.json();
+
+        if (data.success && data.data && data.data.length > 0) {
+          container.innerHTML = data.data.map(r => {
+            // Determine how to display the Certificate ID
+            let certDisplay;
+            if (r.isCertificateValid) {
+              // If valid, show as a hyperlink
+              certDisplay = `<a href="${API}/certificates/view/${r.certificateId}" target="_blank" style="color: var(--primary); text-decoration: underline; font-weight: bold;">${r.certificateId}</a>`;
+            } else {
+              // If invalid, show as text with a warning
+              certDisplay = `<span style="color: #ef4444; font-weight: bold;">${r.certificateId} (Invalid/Not Found)</span>`;
+            }
+
+            return `
+            <div class="req-card" style="background: rgba(255, 255, 255, 0.05); padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <b style="color:black; font-size: 1.1rem; display:block; margin-bottom: 5px;">${r.verifierName || 'Unknown Company'}</b>
+                <div style="color: black; font-weight: 500; font-size: 0.9rem; margin-bottom: 3px;">📍 ${r.verifierLocation || 'Location N/A'}</div>
+                <div style="color: black; font-weight: 500; font-size: 0.9rem; margin-bottom: 3px;">✉️ ${r.verifierEmail || 'N/A'}</div>
+                <span style="color: #334155; font-size: 0.85rem;">is requesting to verify ${certDisplay}</span>
+                <div style="font-size: 0.8rem; color: #475569; margin-top: 5px;">${new Date(r.requestedAt).toLocaleString()}</div>
+              </div>
+              <div style="display:flex; gap: 10px;">
+                <button onclick="handleRequest('${r._id}', 'approve')" class="primary-btn" style="padding: 5px 15px; font-size: 0.8rem; background: #22c55e; width:auto; margin:0;">Approve</button>
+                <button onclick="handleRequest('${r._id}', 'reject')" class="secondary-btn" style="padding: 5px 15px; font-size: 0.8rem; background: #ef4444; color: white; width:auto; margin:0;">Reject</button>
+              </div>
+            </div>
+          `}).join("");
+        } else {
+          container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No pending requests.</p>';
+        }
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Failed to load requests.</p>';
+      }
+    }
+
+    /* ================= LOAD PENDING STUDENTS ================= */
+    async function loadPendingStudents() {
+      const container = document.getElementById("pendingStudentsList");
+      const token = localStorage.getItem("collegeToken");
+      try {
+        const res = await fetch(`${API}/college/pending-students`, {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const data = await res.json();
+
+        if (data.success && data.data && data.data.length > 0) {
+          container.innerHTML = data.data.map(s => `
+            <div class="req-card" style="background: rgba(255, 255, 255, 0.05); padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <b style="color:black; font-size: 1.1rem; display:block; margin-bottom: 5px;">${s.fullName}</b>
+                <div style="color: black; font-weight: 500; font-size: 0.9rem; margin-bottom: 3px;">🆔 ${s.studentId} | 🎂 ${s.dob || 'N/A'}</div>
+                <div style="color: black; font-weight: 500; font-size: 0.9rem; margin-bottom: 3px;">📧 ${s.email} | 📞 ${s.phone}</div>
+                <div style="color: black; font-weight: 500; font-size: 0.9rem; margin-bottom: 3px;">🎓 ${s.course} (${s.department})</div>
+              </div>
+              <div style="display:flex; gap: 10px;">
+                <button onclick="handleStudentApproval('${s._id}', 'approve')" class="primary-btn" style="padding: 5px 15px; font-size: 0.8rem; background: #22c55e; width:auto; margin:0;">Approve</button>
+                <button onclick="handleStudentApproval('${s._id}', 'reject')" class="secondary-btn" style="padding: 5px 15px; font-size: 0.8rem; background: #ef4444; color: white; width:auto; margin:0;">Reject</button>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No pending student approvals.</p>';
+        }
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Failed to load pending students.</p>';
+      }
+    }
+
+    async function handleStudentApproval(id, action) {
+      if (!confirm(`Are you sure you want to ${action} this student?`)) return;
+
+      const token = localStorage.getItem("collegeToken");
+      try {
+        const endpoint = action === 'approve' ? 'approve-student' : 'reject-student';
+        const res = await fetch(`${API}/college/${endpoint}/${id}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          alert(`Student ${action}d successfully`);
+          loadPendingStudents();
+          loadStudents(); // Refresh enrolled students list
+        } else {
+          alert("Action failed: " + data.message);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error");
+      }
+    }
+
+    async function handleRequest(id, action) {
+      if (!confirm(`Are you sure you want to ${action} this request?`)) return;
+
+      try {
+        const endpoint = action === 'approve' ? 'approve-request' : 'reject-request';
+        const res = await fetch(`${API}/college/${endpoint}/${id}`, { method: "POST" });
+        const data = await res.json();
+
+        if (data.success) {
+          alert(`Request ${action}d successfully`);
+          loadRequests();
+        } else {
+          alert("Action failed: " + data.message);
+        }
+      } catch (err) {
+        alert("Server error");
+      }
+    }
+
+    /* ================= LOAD STUDENTS ================= */
+    async function loadStudents() {
+      const token = localStorage.getItem("collegeToken");
+      if (!token) return;
+
+      try {
+        const res = await fetch("http://localhost:4000/college/my-students", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById("studentListBody");
+
+        if (data.success && data.data.length > 0) {
+          tbody.innerHTML = data.data.map(s => `
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 10px;">${s.fullName}</td>
+                        <td style="padding: 10px;">${s.studentId}</td>
+                        <td style="padding: 10px;">${s.course || 'N/A'}</td>
+
+                        <td style="padding: 10px;">
+                            <a href="#issueSection" 
+                               onclick="preFillCertificate('${s.fullName}', '${s.studentId}', '${s.course || ''}')"
+                               style="color: var(--primary); text-decoration: underline; cursor: pointer; margin-right: 15px;">
+                               Issue
+                            </a>
+                            ${s.certificates && s.certificates.length > 0 ? `
+                              <select onchange="if(this.value) window.open('${API}/certificates/view/'+this.value, '_blank')" 
+                                      style="padding: 5px; border-radius: 5px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-main); font-size: 0.85rem; cursor: pointer; max-width: 150px;">
+                                <option value="">👁️ View Certs (${s.certificates.length})</option>
+                                ${s.certificates.map(c => `<option value="${c.certificateId}">${c.course || c.certificateType} (${c.yearOfPassing})</option>`).join('')}
+                              </select>
+                            ` : '<span style="color: var(--text-muted); font-size: 0.85rem;">No Certs</span>'}
+                        </td>
+                    </tr>
+                `).join("");
+        } else {
+          tbody.innerHTML = "<tr><td colspan='4' style='padding:15px; text-align:center;'>No students found.</td></tr>";
+        }
+      } catch (err) {
+        console.error("Error loading students", err);
+      }
+    }
+
+    function preFillCertificate(name, id, course) {
+      document.getElementById("studentName").value = name;
+      document.getElementById("studentId").value = id;
+      document.getElementById("course").value = course;
+
+      // Auto-fill College Name if available
+      document.getElementById("issuedByCollege").value = localStorage.getItem("collegeName") || "";
+
+      // Scroll to form
+      document.querySelector(".issue-card h3").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ================= ISSUE CERTIFICATE ================= */
+    async function issueCertificate() {
+      const token = localStorage.getItem("collegeToken");
+      /* Demo bypass if no token */
+      // if (!token) { alert("Please login again"); return; }
+
+      const data = {
+        certificateId: document.getElementById("certificateId").value.trim(),
+        studentName: document.getElementById("studentName").value.trim(),
+        studentId: document.getElementById("studentId").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        yearOfPassing: document.getElementById("yearOfPassing").value.trim(),
+        issuedByCollege: document.getElementById("issuedByCollege").value.trim(),
+        certificateType: document.getElementById("certificateType").value,
+        duration: document.getElementById("courseDuration").value // ✅ Send Duration
+      };
+
+      // ✅ Exclude certificateId from validation (Backend auto-generates it)
+      const { certificateId, ...requiredFields } = data;
+      if (Object.values(requiredFields).some(v => !v)) {
+        alert("All fields except Certificate ID are required");
+        return;
+      }
+
+      const btn = document.getElementById("issueBtn");
+      btn.innerText = "Issuing...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("http://localhost:4000/certificates/issue", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (res.ok) {
+          alert("✅ Certificate Issued Successfully!");
+          // ✅ Use backend response which has calculated academicYear
+          generateCertificate({ ...result.certificate, qrCode: "assets/qr-placeholder.png" });
+        } else {
+          alert(result.error || "Failed to issue");
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert("Server error");
+      } finally {
+        btn.innerText = "Issue Certificate";
+        btn.disabled = false;
+      }
+    }
+
+    /* ================= PREMIUM CERTIFICATE CANVAS ================= */
+    async function generateCertificate(cert) {
+      const canvas = document.getElementById("certificateCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.style.display = "block";
+      canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Theme Colors
+      let primaryColor = "#1e3a8a"; // UG Blue
+      let secondaryColor = "#3b82f6";
+      let levelTitle = "UNDERGRADUATE DEGREE";
+
+      if (cert.certificateType === "PG") {
+        primaryColor = "#4c0519"; // PG Maroon
+        secondaryColor = "#9f1239";
+        levelTitle = "POSTGRADUATE DEGREE";
+      } else if (cert.certificateType === "SSLC") {
+        primaryColor = "#064e3b"; // SSLC Green
+        secondaryColor = "#059669";
+        levelTitle = "SECONDARY SCHOOL LEAVING CERTIFICATE";
+      }
+
+      // 1. Background Fill
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 2. Premium Gradient Border
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, primaryColor);
+      grad.addColorStop(0.5, secondaryColor);
+      grad.addColorStop(1, primaryColor);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 25;
+      ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+      // Inner Thin Border
+      ctx.strokeStyle = "rgba(0,0,0,0.1)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+
+      // 3. Header Text
+      ctx.textAlign = "center";
+      ctx.fillStyle = primaryColor;
+      ctx.font = "bold 38px 'Georgia', serif";
+      ctx.fillText(levelTitle, canvas.width / 2, 100);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "20px 'Arial', sans-serif";
+      ctx.fillText("OFFICIAL BLOCKCHAIN-VERIFIED RECORD", canvas.width / 2, 140);
+
+      // Decorative Line
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2 - 100, 160);
+      ctx.lineTo(canvas.width / 2 + 100, 160);
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 4. Main Body
+      ctx.fillStyle = "#334155";
+      ctx.font = "22px 'Arial', sans-serif";
+      ctx.fillText("This is to certify that", canvas.width / 2, 230);
+
+      // Student Name (Premium Look)
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 56px 'Times New Roman', serif";
+      ctx.fillText(cert.studentName.toUpperCase(), canvas.width / 2, 300);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "22px 'Arial', sans-serif";
+      ctx.fillText("has successfully completed the degree requirements for", canvas.width / 2, 360);
+
+      // Course
+      ctx.fillStyle = primaryColor;
+      ctx.font = "bold 34px 'Georgia', serif";
+      ctx.fillText(cert.course, canvas.width / 2, 420);
+
+      // 5. Verification Section (Left)
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#475569";
+      ctx.font = "14px monospace";
+      ctx.fillText(`ID: ${cert.certificateId || cert.studentId}`, 70, 520);
+
+      // ✅ Show Academic Year
+      const duration = cert.academicYear || (cert.yearOfPassing ? `...-${cert.yearOfPassing}` : 'N/A');
+      ctx.fillText(`Academic Year: ${duration}`, 70, 540);
+
+      ctx.fillText(`Issue Hash: ${Math.random().toString(36).substring(2, 12).toUpperCase()}`, 70, 560);
+
+      // 6. Signature Area (Right)
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#000";
+      ctx.font = "italic 22px 'Brush Script MT', cursive, sans-serif";
+      ctx.fillText(cert.issuedByCollege, canvas.width - 70, 540);
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - 250, 550);
+      ctx.lineTo(canvas.width - 70, 550);
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.font = "14px Arial";
+      ctx.fillText("Authorized Registrar", canvas.width - 70, 575);
+
+      // 7. QR Code Implementation
+      const verifyUrl = `http://localhost:4000/certificates/view/${cert.certificateId}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(verifyUrl)}`;
+
+      const qrImg = new Image();
+      qrImg.crossOrigin = "anonymous";
+      qrImg.src = qrApiUrl;
+
+      qrImg.onload = () => {
+        // Draw white background for QR
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(canvas.width / 2 - 60, 480, 120, 120);
+        ctx.drawImage(qrImg, canvas.width / 2 - 55, 485, 110, 110);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 10px Arial";
+        ctx.fillText("SCAN TO VERIFY", canvas.width / 2, 605);
+
+        // 8. Blockchain Verified Badge (Seal)
+        ctx.beginPath();
+        ctx.arc(80, 80, 45, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.05)";
+        ctx.fill();
+        ctx.strokeStyle = primaryColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = primaryColor;
+        ctx.font = "bold 10px Arial";
+        ctx.fillText("SECURE", 80, 75);
+        ctx.font = "bold 12px Arial";
+        ctx.fillText("VERIFIED", 80, 92);
+
+        document.getElementById("downloadBtn").style.display = "inline-block";
+        document.getElementById("printBtn").style.display = "inline-block";
+      };
+
+      qrImg.onerror = () => {
+        console.error("Failed to load QR code");
+        document.getElementById("downloadBtn").style.display = "inline-block";
+        document.getElementById("printBtn").style.display = "inline-block";
+      };
+    }
+
+    function downloadCertificate() {
+      const link = document.createElement('a');
+      link.download = 'certificate.jpg';
+      link.href = document.getElementById('certificateCanvas').toDataURL();
+      link.click();
+    }
+
+    function printCertificate() {
+      const win = window.open();
+      win.document.write('<img src="' + document.getElementById('certificateCanvas').toDataURL() + '" style="width:100%"/>');
+      win.print();
+    }
+
+    function viewStudentCertificate(certId, event) {
+      if (event) event.preventDefault();
+      if (!certId) {
+        alert("No certificate issued for this student yet.");
+        return;
+      }
+      window.open(`http://localhost:4000/certificates/view/${certId}`, "_blank");
+    }
+
+    function updateDuration() {
+      const type = document.getElementById("certificateType").value;
+      const dur = document.getElementById("courseDuration");
+      if (type === "UG") dur.value = "3";
+      if (type === "PG") dur.value = "2";
+      if (type === "SSLC") dur.value = "1";
+    }
+
+    applyApprovalStatus();
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - College Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .search-filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .students-table-container {
+            background: var(--card-bg);
+            border: var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--glass-shadow);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">🏫 College Portal</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="college-dashboard.html">Dashboard</a>
+            <a href="college-students.html" class="active">Students</a>
+            <a href="index.html" style="color: #ef4444;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container" style="flex-direction: column; max-width: 1200px; margin: 0 auto; padding-top: 40px;">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2 style="margin: 0;">👥 Enrolled Students</h2>
+            <button class="secondary-btn" onclick="location.href='college-dashboard.html'" style="width: auto;">
+                ← Back to Dashboard
+            </button>
+        </div>
+
+        <!-- SEARCH & FILTERS -->
+        <div class="search-filter-bar">
+            <div class="filter-group">
+                <input type="text" id="searchInput" placeholder="Search by name or ID..." onkeyup="applyFilters()">
+            </div>
+            <div class="filter-group">
+                <select id="courseFilter" onchange="applyFilters()">
+                    <option value="">All Courses</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="deptFilter" onchange="applyFilters()">
+                    <option value="">All Departments</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- STUDENTS TABLE -->
+        <div class="students-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Contact Details</th>
+                        <th>Department & Course</th>
+                        <th>DOB</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    <tr>
+                        <td colspan="5" class="empty-state">Loading students...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        if (!localStorage.getItem("collegeToken")) {
+            window.location.replace("college-login.html");
+        }
+
+        let ALL_STUDENTS = [];
+
+        async function fetchStudents() {
+            const token = localStorage.getItem("collegeToken");
+            try {
+                const res = await fetch("http://localhost:4000/college/my-students", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    ALL_STUDENTS = data.data;
+                    populateFilterOptions();
+                    renderStudents(ALL_STUDENTS);
+                } else {
+                    showError("Failed to load students.");
+                }
+            } catch (err) {
+                console.error(err);
+                showError("Server connection error.");
+            }
+        }
+
+        function populateFilterOptions() {
+            const courses = [...new Set(ALL_STUDENTS.map(s => s.course).filter(Boolean))];
+            const depts = [...new Set(ALL_STUDENTS.map(s => s.department).filter(Boolean))];
+
+            const courseSelect = document.getElementById("courseFilter");
+            courses.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c;
+                opt.textContent = c;
+                courseSelect.appendChild(opt);
+            });
+
+            const deptSelect = document.getElementById("deptFilter");
+            depts.forEach(d => {
+                const opt = document.createElement("option");
+                opt.value = d;
+                opt.textContent = d;
+                deptSelect.appendChild(opt);
+            });
+        }
+
+        function renderStudents(students) {
+            const tbody = document.getElementById("studentTableBody");
+
+            if (students.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='5' class='empty-state'>No students found.</td></tr>";
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => `
+        <tr>
+          <td>
+            <div style="font-weight: 600;">${s.fullName}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">User: ${s.username}</div>
+          </td>
+          <td><code>${s.studentId}</code></td>
+          <td>
+            <div><span class="detail-label">📧</span> ${s.email}</div>
+            <div><span class="detail-label">📞</span> ${s.phone}</div>
+          </td>
+          <td>
+            <div>${s.department || 'N/A'}</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">${s.course || 'N/A'}</div>
+          </td>
+          <td>${s.dob || 'N/A'}</td>
+        </tr>
+      `).join("");
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+            const course = document.getElementById("courseFilter").value;
+            const dept = document.getElementById("deptFilter").value;
+
+            const filtered = ALL_STUDENTS.filter(s => {
+                const matchesSearch = s.fullName.toLowerCase().includes(searchTerm) ||
+                    s.studentId.toLowerCase().includes(searchTerm);
+                const matchesCourse = !course || s.course === course;
+                const matchesDept = !dept || s.department === dept;
+
+                return matchesSearch && matchesCourse && matchesDept;
+            });
+
+            renderStudents(filtered);
+        }
+
+        function showError(msg) {
+            document.getElementById("studentTableBody").innerHTML = `<tr><td colspan='5' class='empty-state' style='color:#ef4444;'>${msg}</td></tr>`;
+        }
+
+        fetchStudents();
+    </script>
+
+</body>
+
+</html>

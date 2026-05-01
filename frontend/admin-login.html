@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🛡️ Admin Portal</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <a href="index.html"
+        style="text-decoration: none; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; display: inline-block;">
+        &larr; Back to Home
+      </a>
+      <h2>Admin Login</h2>
+      <p class="subtitle">Secure access for administrators.</p>
+
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password">
+      </div>
+
+      <button onclick="loginAdmin()" class="primary-btn">Login</button>
+
+      <p class="mt-4" style="font-size: 0.85rem; color: var(--text-muted);">
+        Return to <a href="index.html" style="color: var(--primary);">Home</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Clear session when landing on login page (Enforces re-login on back navigation)
+    localStorage.removeItem("adminToken");
+
+    // 🚫 DISABLE BACK/FORWARD
+    window.history.pushState(null, "", window.location.href);
+    window.onpopstate = function () {
+      window.history.pushState(null, "", window.location.href);
+    };
+
+    async function loginAdmin() {
+      const usernameVal = document.getElementById("username").value;
+      const passwordVal = document.getElementById("password").value;
+
+      if (!usernameVal || !passwordVal) {
+        alert("Please enter username and password");
+        return;
+      }
+
+      const btn = document.querySelector("button");
+      btn.innerText = "Logging in...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("http://localhost:4000/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: usernameVal, password: passwordVal, role: "admin" })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem("adminToken", data.token);
+          // Redirect to admin dashboard or issue page
+          window.location.replace("admin-dashboard.html");
+        } else {
+          alert(data.message || "Login failed");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error");
+      } finally {
+        btn.innerText = "Login";
+        btn.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+
+</html>
