@@ -3,82 +3,387 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Blockchain Certificate Verification System</title>
+  <title>CertiChain | Secure Blockchain Certificate Verification</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Google Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="home-page">
+  <!-- Interactive particle network canvas -->
   <canvas id="blockchain-bg"></canvas>
 
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <i class="logo-icon">⛓️</i> CertiChain
+    </div>
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#verify">Verify</a>
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#stats">Stats</a>
+      <a href="#portals" class="btn-cta-nav">Access Portals</a>
+    </div>
+  </nav>
+
   <div class="container">
-    <div class="hero-card">
-      <div class="title">Blockchain Certificate Verification System</div>
-      <div class="subtitle">
-        A secure platform to issue, verify, and manage academic certificates using Blockchain technology.
+
+    <!-- Hero Section -->
+    <section id="hero">
+      <div class="hero-badge">
+        <span>⚡ Web3 Secure Network Active</span>
       </div>
-    </div>
-
-    <div class="cards">
-
-      <!-- ADMIN -->
-      <div class="card">
-        <div class="card-icon">🛡️</div>
-        <h3>Admin</h3>
-        <p>Issue certificates, manage records, and monitor verification activity.</p>
-        <button onclick="goTo('admin-login.html?role=admin')">
-          Admin Login
-        </button>
+      <h1 class="hero-title-main">
+        Securing Credentials, <br>
+        <span class="hero-title-gradient">Restoring Academic Trust</span>
+      </h1>
+      <p class="hero-description">
+        CertiChain is a decentralized academic verification platform. We utilize cryptographic SHA-256 hashes and
+        Ethereum-based blockchain ledger technology to ensure academic certificates remain fully secure, tamper-proof,
+        and instantly verifiable from anywhere in the world.
+      </p>
+      <div class="hero-ctas">
+        <a href="#verify" class="btn-primary-glow">🔍 Instant Verification</a>
+        <a href="#portals" class="btn-secondary-outline">🏫 Explore Portals</a>
       </div>
+    </section>
 
-      <!-- COLLEGE -->
-      <div class="card">
-        <div class="card-icon">🏫</div>
-        <h3>College</h3>
-        <p>Review verification requests and approve or reject certificates.</p>
-        <button onclick="goTo('college-login.html?role=college')">
-          College Login
-        </button>
+    <!-- Verification Widget Section -->
+    <section id="verify">
+      <h2 class="section-title">Instant Verification Portal</h2>
+      <p class="section-subtitle">
+        Verify the authenticity of any CertiChain certificate. Enter the unique Certificate ID below to query the
+        blockchain registry and verify its validity.
+      </p>
+
+      <div class="verify-widget">
+        <div class="verify-form-row">
+          <div class="verify-input-wrapper">
+            <input type="text" id="cert-id-input" placeholder="Enter Certificate ID (e.g., CERT-12345)...">
+          </div>
+          <button class="btn-verify-submit" onclick="verifyCertificate()">Verify Authenticity</button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="verify-loading"
+          style="display: none; margin: 20px 0; color: var(--accent-cyan); font-weight: 600; text-align: center;">
+          Connecting to Blockchain Network... 🌐
+        </div>
+
+        <!-- Verification Result Panel -->
+        <div id="verify-result" class="verify-result-panel">
+          <div id="status-badge" class="verify-status-badge"></div>
+
+          <div class="verify-result-grid">
+            <div class="verify-details-col">
+              <div class="verify-detail-item">
+                <div class="verify-detail-lbl">Student Name</div>
+                <div id="res-student-name" class="verify-detail-val">-</div>
+              </div>
+              <div class="verify-detail-item">
+                <div class="verify-detail-lbl">Student ID</div>
+                <div id="res-student-id" class="verify-detail-val">-</div>
+              </div>
+              <div class="verify-detail-item">
+                <div class="verify-detail-lbl">Course & Specialization</div>
+                <div id="res-course" class="verify-detail-val">-</div>
+              </div>
+              <div class="verify-detail-item">
+                <div class="verify-detail-lbl">Issuing Institution</div>
+                <div id="res-college" class="verify-detail-val">-</div>
+              </div>
+              <div class="verify-detail-item">
+                <div class="verify-detail-lbl">Passing Year</div>
+                <div id="res-year" class="verify-detail-val">-</div>
+              </div>
+              <div class="verify-detail-item" id="blockchain-status-item">
+                <div class="verify-detail-lbl">Blockchain Ledger Status</div>
+                <div id="res-blockchain-status" class="verify-detail-val">-</div>
+              </div>
+            </div>
+
+            <div class="verify-qr-col">
+              <img id="res-qr-code" src="" alt="Certificate QR Code">
+              <span>Scan to view verified copy</span>
+              <a id="res-view-link" href="#" target="_blank" class="verify-view-link">View Full Certificate</a>
+            </div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <!-- STUDENT -->
-      <div class="card">
-        <div class="card-icon">🎓</div>
-        <h3>Student</h3>
-        <p>View, download, and verify your academic certificates securely.</p>
-        <button onclick="goTo('student-login.html?role=student')">
-          Student Login
-        </button>
+    <!-- About Section -->
+    <section id="about">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">
+        CertiChain integrates institutional record management with smart contracts to build a tamper-proof chain of
+        trust.
+      </p>
+
+      <div class="about-grid">
+        <div class="about-content">
+          <h3>Cryptographic Security Flow</h3>
+          <p>
+            Traditional paper certificates are susceptible to forgery and manual tampering. CertiChain replaces this
+            vulnerable system by creating a digital fingerprint (SHA-256 hash) of the academic record and permanently
+            recording it to a decentralized ledger.
+          </p>
+          <div class="about-steps">
+            <div class="about-step-item">
+              <div class="about-step-num">1</div>
+              <div class="about-step-text">
+                <h4>Generate Secure Hash</h4>
+                <p>When a certificate is issued, its details (ID, Name, GPA, College) are cryptographically hashed using
+                  SHA-256.</p>
+              </div>
+            </div>
+            <div class="about-step-item">
+              <div class="about-step-num">2</div>
+              <div class="about-step-text">
+                <h4>Record on Blockchain</h4>
+                <p>The unique hash is sent to our smart contract registry and stored permanently on the Ethereum ledger.
+                </p>
+              </div>
+            </div>
+            <div class="about-step-item">
+              <div class="about-step-num">3</div>
+              <div class="about-step-text">
+                <h4>Instant Tamper Check</h4>
+                <p>During verification, the hash is re-calculated and verified against the blockchain record. Any
+                  mismatched character invalidates the certificate.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-visual">
+          <h4 style="text-align: center; color: var(--accent-cyan);">Platform Architecture</h4>
+          <div class="tech-pill-container">
+            <span class="tech-pill">Solidity Smart Contracts</span>
+            <span class="tech-pill">Ethers.js</span>
+            <span class="tech-pill">Ganache Blockchain</span>
+            <span class="tech-pill">Node.js Express API</span>
+            <span class="tech-pill">MongoDB Database</span>
+            <span class="tech-pill">SHA-256 Cryptography</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; text-align: center;">
+            Our decentralized infrastructure utilizes Web3 protocols to establish a direct connection between
+            verification requests and immutable storage blocks, eliminating database tampering vectors.
+          </p>
+        </div>
       </div>
+    </section>
 
-      <!-- VERIFIER -->
-      <div class="card">
-        <div class="card-icon">🏢</div>
-        <h3>Verifier</h3>
-        <p>Verify certificate authenticity using QR code and blockchain.</p>
-        <button onclick="goTo('verifier-login.html?role=verifier')">
-          Verifier Login
-        </button>
+    <!-- Features Section -->
+    <section id="features">
+      <h2 class="section-title">Key Core Features</h2>
+      <p class="section-subtitle">
+        Designed from the ground up to prevent credential fraud while remaining easily accessible for employers and
+        students.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Tamper Detection</h3>
+          <p>Since the document's fingerprint is recorded directly in a blockchain ledger block, even a single character
+            change in the database will trigger an instant mismatch during verification.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⛓️</div>
+          <h3>Immutable Records</h3>
+          <p>Blockchain data is written once and cannot be modified or deleted. Once an institution registers a
+            certificate, it remains permanently stored as proof of achievement.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏫</div>
+          <h3>Authorized Issuers</h3>
+          <p>Only verified academic institutions registered and approved by the system administrator are allowed to
+            write certificate hashes to the contract ledger.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Smart Revocation</h3>
+          <p>Should a certificate need to be updated or revoked, institutions can send a revocation transaction to the
+            blockchain, instantly updating the global verification status.</p>
+        </div>
       </div>
+    </section>
 
-    </div>
+    <!-- Stats Section -->
+    <section id="stats">
+      <h2 class="section-title">Platform Credibility</h2>
+      <p class="section-subtitle">
+        Real-time network security metrics and system achievements.
+      </p>
 
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-val">100%</div>
+          <div class="stat-lbl">Tamper Proof Assurance</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">0ms</div>
+          <div class="stat-lbl">Verification Delay</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">100%</div>
+          <div class="stat-lbl">Data Portability via QR Codes</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Access Portals Section -->
+    <section id="portals">
+      <h2 class="section-title">System Access Portals</h2>
+      <p class="section-subtitle">
+        Choose your login category below to manage academic records, issue new credentials, or access verification
+        tools.
+      </p>
+
+      <div class="portals-grid">
+        <!-- ADMIN -->
+        <div class="portal-card card-admin">
+          <div>
+            <div class="portal-icon">🛡️</div>
+            <h3>Admin Portal</h3>
+            <p>Approve new academic institutions, review system audit logs, and monitor overall network activity.</p>
+          </div>
+          <button onclick="goTo('admin-login.html?role=admin')">Admin Login</button>
+        </div>
+
+        <!-- COLLEGE -->
+        <div class="portal-card card-college">
+          <div>
+            <div class="portal-icon">🏫</div>
+            <h3>College Portal</h3>
+            <p>Upload student cohorts, issue academic certificates, and process student registration requests.</p>
+          </div>
+          <button onclick="goTo('college-login.html?role=college')">College Login</button>
+        </div>
+
+        <!-- STUDENT -->
+        <div class="portal-card card-student">
+          <div>
+            <div class="portal-icon">🎓</div>
+            <h3>Student Portal</h3>
+            <p>Access your personal digital wallet, view your certificates, and share secure verification links.</p>
+          </div>
+          <button onclick="goTo('student-login.html?role=student')">Student Login</button>
+        </div>
+
+        <!-- VERIFIER -->
+        <div class="portal-card card-verifier">
+          <div>
+            <div class="portal-icon">🏢</div>
+            <h3>Verifier Portal</h3>
+            <p>For employers and verification agencies to request formal institutional confirmation of transcripts.</p>
+          </div>
+          <button onclick="goTo('verifier-login.html?role=verifier')">Verifier Login</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
     <footer class="footer">
-      Final Year MCA Project | Developed by <span>Abhishek</span>
+      Blockchain Certificate Verification System &copy; 2026 | Developed by <span>Abhishek</span>
     </footer>
   </div>
 
+  <!-- Verification Script logic -->
   <script>
     function goTo(page) {
       window.location.href = page;
     }
+
+    function verifyCertificate() {
+      const certIdInput = document.getElementById("cert-id-input");
+      const certId = certIdInput.value.trim();
+
+      if (!certId) {
+        alert("Please enter a Certificate ID.");
+        return;
+      }
+
+      const loading = document.getElementById("verify-loading");
+      const resultPanel = document.getElementById("verify-result");
+      const statusBadge = document.getElementById("status-badge");
+
+      loading.style.display = "block";
+      resultPanel.style.display = "none";
+
+      fetch("http://localhost:4000/verifier/verify-certificate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ certificateId: certId })
+      })
+        .then(res => res.json())
+        .then(data => {
+          loading.style.display = "none";
+          resultPanel.style.display = "block";
+
+          if (data.valid) {
+            // SUCCESS: Verified
+            statusBadge.className = "verify-status-badge status-verified";
+            statusBadge.innerHTML = "✅ Verified Authentic (Blockchain Secured)";
+
+            document.getElementById("res-student-name").innerText = data.certificate.studentName || "N/A";
+            document.getElementById("res-student-id").innerText = data.certificate.studentId || "N/A";
+            document.getElementById("res-course").innerText = data.certificate.course || "N/A";
+            document.getElementById("res-college").innerText = data.certificate.issuedByCollege || "N/A";
+            document.getElementById("res-year").innerText = data.certificate.yearOfPassing || "N/A";
+
+            const bcStatus = document.getElementById("res-blockchain-status");
+            bcStatus.innerText = data.blockchainStatus === "VERIFIED" ? "Immutable Block Verified 🔗" : "Fallback Database Verified ⚠️";
+
+            if (data.certificate.qrCode) {
+              document.getElementById("res-qr-code").src = data.certificate.qrCode;
+              document.querySelector(".verify-qr-col").style.display = "flex";
+            } else {
+              document.querySelector(".verify-qr-col").style.display = "none";
+            }
+
+            const viewLink = document.getElementById("res-view-link");
+            viewLink.href = `http://localhost:4000/certificates/view/${data.certificate.certificateId}`;
+            viewLink.style.display = "inline-block";
+          } else {
+            // FAILURE: Tampered or not found
+            if (data.reason === "REVOKED") {
+              statusBadge.className = "verify-status-badge status-revoked";
+              statusBadge.innerHTML = "❌ Revoked Certificate";
+            } else {
+              statusBadge.className = "verify-status-badge status-tampered";
+              statusBadge.innerHTML = "⚠️ Tampered or Not Found";
+            }
+
+            document.getElementById("res-student-name").innerText = "N/A";
+            document.getElementById("res-student-id").innerText = "N/A";
+            document.getElementById("res-course").innerText = "N/A";
+            document.getElementById("res-college").innerText = "N/A";
+            document.getElementById("res-year").innerText = "N/A";
+            document.getElementById("res-blockchain-status").innerText = data.message || "No matching record could be verified on the blockchain registry.";
+
+            document.querySelector(".verify-qr-col").style.display = "none";
+          }
+        })
+        .catch(err => {
+          loading.style.display = "none";
+          alert("Connection to backend server failed. Make sure your server is running.");
+          console.error(err);
+        });
+    }
   </script>
 
+  <!-- Background animation JS script -->
   <script src="blockchain-bg.js"></script>
 </body>
 

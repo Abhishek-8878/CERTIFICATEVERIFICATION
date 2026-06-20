@@ -7,7 +7,7 @@ const abi = require("./CertificateABI.json");
 const provider = new ethers.JsonRpcProvider("http://127.0.0.1:7545");
 
 // 1. View-Only Contract (Provider)
-const contractAddress = "0x62A4Af0304cA240447421e6Dd32a57b4caE72E98";
+const contractAddress = "0x01DFC4BfA66f142B9df7EA0bDdB9f1fbb5f2b835";
 
 const contract = new ethers.Contract(
   contractAddress,
